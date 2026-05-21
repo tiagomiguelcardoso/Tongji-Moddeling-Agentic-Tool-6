@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="text-2xl font-semibold">{{ course.name }}</h1>
+    <p class="mt-1 text-sm text-zinc-600">Exercises and current study nudge.</p>
+  </div>
+  <a href="/study_plan" class="rounded-md bg-zinc-950 px-4 py-2 text-sm font-medium text-white">Study plan</a>
+</div>
+
+{% if plan and plan.nudge %}
+<a href="/study_plan" class="mb-5 block rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-950">
+  <div class="text-xs font-semibold uppercase tracking-wide">Nudge</div>
+  <div class="mt-1 text-lg font-semibold">{{ plan.nudge }}</div>
+</a>
+{% endif %}
+
+<div class="overflow-hidden rounded-lg border bg-white shadow-sm">
+  <table class="w-full text-left text-sm">
+    <thead class="bg-zinc-100 text-xs uppercase text-zinc-600">
+      <tr>
+        <th class="px-4 py-3">Exercise</th>
+        <th class="px-4 py-3">Type</th>
+        <th class="px-4 py-3">Labels</th>
+        <th class="px-4 py-3">Done</th>
+        <th class="px-4 py-3">Score</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y">
+      {% for exercise in exercises %}
+      <tr>
+        <td class="px-4 py-3">
+          <a class="font-medium hover:underline" href="/study_plan?exercise_id={{ exercise.id }}">Exercise {{ exercise.id }}</a>
+          <div class="mt-1 text-zinc-600">{{ exercise.text }}</div>
+        </td>
+        <td class="px-4 py-3">{{ exercise.type }}</td>
+        <td class="px-4 py-3">{{ exercise.labels or "No label" }}</td>
+        <td class="px-4 py-3">{{ "Yes" if exercise.last_done else "No" }}</td>
+        <td class="px-4 py-3">{{ exercise.score|round|int if exercise.score is not none else "-" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

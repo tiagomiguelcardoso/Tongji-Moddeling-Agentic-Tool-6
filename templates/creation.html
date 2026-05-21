@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-6">
+  <h1 class="text-2xl font-semibold">Create Exercise</h1>
+  <p class="mt-1 text-sm text-zinc-600">Draft an exercise, ask Gemini for labels, then accept or edit them.</p>
+</div>
+
+<section class="rounded-lg border bg-white p-5 shadow-sm">
+  <form class="grid gap-4" action="/creation/suggest" method="post">
+    <label class="grid gap-2">
+      <span class="text-sm font-medium">Type</span>
+      <select name="kind" class="rounded-md border px-3 py-2">
+        <option value="quiz" {% if kind == "quiz" %}selected{% endif %}>Practice</option>
+        <option value="exam" {% if kind == "exam" %}selected{% endif %}>Exam</option>
+      </select>
+    </label>
+    <label class="grid gap-2">
+      <span class="text-sm font-medium">Exercise</span>
+      <textarea name="text" rows="5" class="rounded-md border px-3 py-2">{{ exercise_text or "" }}</textarea>
+    </label>
+    <label class="grid gap-2">
+      <span class="text-sm font-medium">Solution</span>
+      <input name="solution" value="{{ solution or "" }}" class="rounded-md border px-3 py-2">
+    </label>
+    <button class="w-fit rounded-md border bg-white px-4 py-2 text-sm font-medium hover:bg-zinc-100">Suggest labels</button>
+  </form>
+</section>
+
+{% if suggested %}
+<section class="mt-5 rounded-lg border bg-white p-5 shadow-sm">
+  <form class="grid gap-4" action="/creation" method="post">
+    <input type="hidden" name="text" value="{{ exercise_text }}">
+    <input type="hidden" name="solution" value="{{ solution or "" }}">
+    <input type="hidden" name="kind" value="{{ kind }}">
+    <label class="grid gap-2">
+      <span class="text-sm font-medium">Labels</span>
+      <input name="labels" value="{{ suggested|join(', ') }}" class="rounded-md border px-3 py-2">
+    </label>
+    <button class="w-fit rounded-md bg-zinc-950 px-4 py-2 text-sm font-medium text-white">Accept labels and create</button>
+  </form>
+</section>
+{% endif %}
+
+<section class="mt-5">
+  <h2 class="mb-2 text-sm font-semibold uppercase text-zinc-500">Existing labels</h2>
+  <div class="flex flex-wrap gap-2">
+    {% for label in labels %}
+    <span class="rounded-full border bg-white px-3 py-1 text-sm">{{ label.name }}</span>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
